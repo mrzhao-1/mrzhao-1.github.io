@@ -16,7 +16,7 @@ stages:
 # ========================================
 sonarqube-check:
   stage: quality
-  image: sonarsource/sonar-scanner-cli:latest
+  image: sonarsource/sonar-scanner-cli:12.5
   variables:
     # SONAR_TOKEN 需要在 GitLab CI/CD Settings 中配置
     SONAR_TOKEN: "${SONAR_TOKEN}"
