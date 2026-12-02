@@ -5,7 +5,8 @@ title = "myspace"
 theme = "github-style"
 pygmentsCodeFences = true
 pygmentsUseClasses = true
-paginate = 10
+[pagination]
+  pagerSize = 10
 
 [params]
   author = "啸风生"
