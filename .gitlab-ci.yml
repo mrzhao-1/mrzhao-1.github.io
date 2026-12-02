@@ -3,13 +3,42 @@ image: hugomods/hugo:exts
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive # 确保主题子模块被拉取
+  SONAR_HOST_URL: "http://sonarqube-sonarqube.sonarqube.svc.cluster.local:9000"  # SonarQube 服务器地址
 
-# 定义了两个阶段，先部署主页，后执行 Word 导出。
+# 定义了三个阶段：质量检测 → 部署主页 → Word 导出
 stages:
+  - quality
   - deploy
   - export
 
+# ========================================
+# 0. 代码质量检测（SonarQube）
+# ========================================
+sonarqube-check:
+  stage: quality
+  image: sonarsource/sonar-scanner-cli:latest
+  variables:
+    # SONAR_TOKEN 需要在 GitLab CI/CD Settings 中配置
+    SONAR_TOKEN: "${SONAR_TOKEN}"
+    SONAR_PROJECT_KEY: "zhaohu.gitlab.io"
+    SONAR_PROJECT_NAME: "zhaohu.gitlab.io"
+    SONAR_PROJECT_VERSION: "$CI_COMMIT_SHORT_SHA"
+  script:
+    - sonar-scanner
+        -Dsonar.projectKey=$SONAR_PROJECT_KEY
+        -Dsonar.projectName=$SONAR_PROJECT_NAME
+        -Dsonar.projectVersion=$SONAR_PROJECT_VERSION
+        -Dsonar.sources=.
+        -Dsonar.language=txt,html,js
+        -Dsonar.exclusions="**/themes/**,**/node_modules/**,**/*.min.js"
+        -Dsonar.sourceEncoding=UTF-8
+  allow_failure: true  # 检测失败不阻断流水线
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# ========================================
 # 1. 部署主页网站（作业名必须叫 pages）
+# ========================================
 pages:
   stage: deploy
   script:
@@ -34,7 +63,7 @@ export-to-word:
         echo "Converting $file to Word...";
         pandoc "$file" --from=gfm --to docx --output "word-exports/${filename}.docx";
       done
-  
+
   #把 content/ 下的 Markdown 转换后，打包成 word-exports 工件。可以在流水线页面
   # 的右侧点击 “浏览产物 (Browse artifacts)” 下载这些 Word 文件。
   artifacts:
