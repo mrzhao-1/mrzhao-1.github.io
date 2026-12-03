@@ -197,6 +197,9 @@ def main() -> int:
     if not iid:
         return fail("CI_MERGE_REQUEST_IID 未设置（请确认由 merge_request_event 流水线触发）")
 
+    if not env("GITLAB_API_TOKEN"):
+        log("未检测到 GITLAB_API_TOKEN：读取将回退 CI_JOB_TOKEN，回帖评论会被跳过")
+
     try:
         log(f"拉取 MR 信息（project={env('CI_PROJECT_ID')}, iid={iid}）...")
         mr = get_mr()

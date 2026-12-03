@@ -45,24 +45,20 @@ ai-mr-review:
 # ========================================
 # 0. 代码质量检测（SonarQube）
 # ========================================
-# 默认分支做常规扫描；MR 流水线做 Pull Request 分析（需 main 已有基线分析）。
-# 注意：SONAR_TOKEN 必须是「非受保护」变量，否则 MR 源分支拿不到 token 会 401。
+# 仅在默认分支做常规扫描。
+# 注意：SonarQube Community Build（免费版）不支持 Pull Request / 分支分析，
+# 使用 sonar.pullrequest.* 会报「Developer Edition or above is required」。
+# 因此 MR 流水线不跑 SonarQube，只扫默认分支。
 sonarqube-check:
   stage: quality
   image: sonarsource/sonar-scanner-cli:12.5
   variables:
-    SONAR_TOKEN: "${SONAR_TOKEN}" # 在 GitLab CI/CD Settings 中配置（不要勾选 Protected）
+    SONAR_TOKEN: "${SONAR_TOKEN}" # 在 GitLab CI/CD Settings 中配置
     SONAR_PROJECT_KEY: "zhaohu.gitlab.io"
     SONAR_PROJECT_NAME: "zhaohu.gitlab.io"
     SONAR_PROJECT_VERSION: "$CI_COMMIT_SHORT_SHA"
   script:
     - |
-      PR_ARGS=""
-      if [ -n "$CI_MERGE_REQUEST_IID" ]; then
-        PR_ARGS="-Dsonar.pullrequest.key=$CI_MERGE_REQUEST_IID \
-                 -Dsonar.pullrequest.branch=$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME \
-                 -Dsonar.pullrequest.base=$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-      fi
       sonar-scanner \
         -Dsonar.token="$SONAR_TOKEN" \
         -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
@@ -70,11 +66,9 @@ sonarqube-check:
         -Dsonar.projectVersion="$SONAR_PROJECT_VERSION" \
         -Dsonar.sources=. \
         -Dsonar.exclusions="**/themes/**,**/node_modules/**,**/*.min.js" \
-        -Dsonar.sourceEncoding=UTF-8 \
-        $PR_ARGS
+        -Dsonar.sourceEncoding=UTF-8
   allow_failure: true # 检测失败不阻断流水线
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 # ========================================
