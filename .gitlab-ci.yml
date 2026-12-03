@@ -29,6 +29,8 @@ ai-mr-review:
   variables:
     DIFY_MR_REVIEW_KEY: "${DIFY_MR_REVIEW_KEY}"
     GITLAB_API_TOKEN: "${GITLAB_API_TOKEN}"
+    # 在 CI/CD Variables 建一个 GITLAB_CA_CERT（类型 File，粘贴 CA 的 PEM 内容）
+    GITLAB_CA_CERT_FILE: "${GITLAB_CA_CERT}"
   timeout: 5 minutes
   script:
     - python3 scripts/ai_mr_review.py
@@ -126,6 +128,8 @@ ai-deploy-summary:
   variables:
     DIFY_DEPLOY_SUMMARY_KEY: "${DIFY_DEPLOY_SUMMARY_KEY}"
     GITLAB_API_TOKEN: "${GITLAB_API_TOKEN}"
+    # 在 CI/CD Variables 建一个 GITLAB_CA_CERT（类型 File，粘贴 CA 的 PEM 内容）
+    GITLAB_CA_CERT_FILE: "${GITLAB_CA_CERT}"
   timeout: 3 minutes
   script:
     - python3 scripts/ai_deploy_summary.py

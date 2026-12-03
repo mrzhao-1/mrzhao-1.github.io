@@ -13,6 +13,7 @@
 
 import json
 import os
+import ssl
 import sys
 import urllib.error
 import urllib.parse
@@ -40,6 +41,21 @@ def fail(msg: str) -> int:
     return 1
 
 
+def ssl_context():
+    """构造 SSL 上下文：默认校验 + 追加内部 CA。
+
+    - GITLAB_CA_CERT_FILE / SSL_CERT_FILE：追加的 CA 证书（PEM）路径；
+    - GITLAB_INSECURE_SSL=true：跳过校验（仅用于排查，勿在生产使用）。
+    """
+    if env("GITLAB_INSECURE_SSL") == "true":
+        return ssl._create_unverified_context()
+    ctx = ssl.create_default_context()
+    ca = env("GITLAB_CA_CERT_FILE") or env("SSL_CERT_FILE")
+    if ca and os.path.isfile(ca):
+        ctx.load_verify_locations(cafile=ca)
+    return ctx
+
+
 def http_json(method: str, url: str, headers=None, body=None, form=None, timeout=180):
     """发起 HTTP 请求并解析 JSON；非 2xx 时抛出带响应体的异常。"""
     headers = dict(headers or {})
@@ -58,7 +74,7 @@ def http_json(method: str, url: str, headers=None, body=None, form=None, timeout
 
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", errors="replace")
