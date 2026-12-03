@@ -203,7 +203,11 @@ def main() -> int:
 
         log("拉取 MR 变更集与最近提交 ...")
         changes = get_changes()
-        recent_commits = get_mr_commits()
+        try:
+            recent_commits = get_mr_commits()
+        except Exception as e:  # noqa: BLE001 —— 提交列表非关键，失败降级为空
+            log(f"拉取最近提交失败（忽略）: {e}")
+            recent_commits = ""
 
         inputs = {
             "mr_title": env("CI_MERGE_REQUEST_TITLE") or mr.get("title") or "",

@@ -7,7 +7,8 @@
   2. 结合本次构建信息，调用 Dify 部署总结工作流；
   3. 将可读的总结文本保存为 ai-summary.txt 产物。
 
-仅依赖 Python 标准库。运行镜像：python:3-alpine。
+仅依赖 Python 标准库；不访问 GitLab API（提交信息用预定义变量 CI_COMMIT_MESSAGE）。
+运行镜像：python:3-alpine。
 """
 
 import json
@@ -16,7 +17,6 @@ import ssl
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 
 MAX_LOG_CHARS = int(os.environ.get("MAX_LOG_CHARS", "1500"))
@@ -78,35 +78,6 @@ def http_json(method: str, url: str, headers=None, body=None, timeout=180):
         return raw
 
 
-def gitlab_headers() -> dict:
-    token = env("GITLAB_API_TOKEN")
-    if token:
-        return {"PRIVATE-TOKEN": token}
-    job_token = env("CI_JOB_TOKEN")
-    if job_token:
-        return {"JOB-TOKEN": job_token}
-    raise RuntimeError("缺少 GitLab 令牌：请配置 GITLAB_API_TOKEN 或 CI_JOB_TOKEN")
-
-
-def api_base() -> str:
-    base = env("GITLAB_API_URL") or env("CI_API_V4_URL")
-    if not base:
-        raise RuntimeError("缺少 GitLab API 地址")
-    return base.rstrip("/")
-
-
-def get_recent_commits(n: int = 3) -> str:
-    """获取最近 n 次提交，拼接为 'short_id title'。"""
-    project = urllib.parse.quote(env("CI_PROJECT_ID"), safe="")
-    url = f"{api_base()}/projects/{project}/repository/commits?per_page={n}"
-    payload = http_json("GET", url, headers=gitlab_headers()) or []
-    lines = []
-    if isinstance(payload, list):
-        for c in payload:
-            lines.append(f"{c.get('short_id', '')} {c.get('title', '')}")
-    return "\n".join(lines)
-
-
 def read_build_log() -> str:
     try:
         with open("build.log", "r", encoding="utf-8", errors="replace") as f:
@@ -160,10 +131,11 @@ def main() -> int:
             log("未找到 build.log（pages 未产出或失败）")
 
         ok = bool(build_log) and build_succeeded(build_log)
+        commit_message = env("CI_COMMIT_MESSAGE").replace("\n", " ")[:MAX_COMMITS_CHARS]
         inputs = {
             "pipeline_id": env("CI_PIPELINE_ID"),
             "commit_sha": env("CI_COMMIT_SHORT_SHA"),
-            "commit_message": get_recent_commits(3)[:MAX_COMMITS_CHARS].replace("\n", " "),
+            "commit_message": commit_message,
             "build_success": "true" if ok else "false",
             "build_log": build_log[-MAX_LOG_CHARS:],
             "deploy_url": env("CI_PAGES_URL"),
