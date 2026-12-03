@@ -45,12 +45,13 @@ ai-mr-review:
 # ========================================
 # 0. 代码质量检测（SonarQube）
 # ========================================
-# 默认分支做常规扫描；MR 流水线做 Pull Request 分析（需项目已有主分支基线分析）。
+# 默认分支做常规扫描；MR 流水线做 Pull Request 分析（需 main 已有基线分析）。
+# 注意：SONAR_TOKEN 必须是「非受保护」变量，否则 MR 源分支拿不到 token 会 401。
 sonarqube-check:
   stage: quality
   image: sonarsource/sonar-scanner-cli:12.5
   variables:
-    SONAR_TOKEN: "${SONAR_TOKEN}" # 在 GitLab CI/CD Settings 中配置
+    SONAR_TOKEN: "${SONAR_TOKEN}" # 在 GitLab CI/CD Settings 中配置（不要勾选 Protected）
     SONAR_PROJECT_KEY: "zhaohu.gitlab.io"
     SONAR_PROJECT_NAME: "zhaohu.gitlab.io"
     SONAR_PROJECT_VERSION: "$CI_COMMIT_SHORT_SHA"
@@ -63,6 +64,7 @@ sonarqube-check:
                  -Dsonar.pullrequest.base=$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
       fi
       sonar-scanner \
+        -Dsonar.token="$SONAR_TOKEN" \
         -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
         -Dsonar.projectName="$SONAR_PROJECT_NAME" \
         -Dsonar.projectVersion="$SONAR_PROJECT_VERSION" \
