@@ -5,7 +5,7 @@ variables:
   # SonarQube 地址需对 Runner 可达：若 Runner 不在同一 K8s 集群内，请改成可解析的外部地址，
   # 或直接在项目 CI/CD Variables 里覆盖 SONAR_HOST_URL。
   SONAR_HOST_URL: "http://sonarqube-sonarqube.sonarqube.svc.cluster.local:9000"
-  DIFY_API_BASE: "http://dify.resc.top/v1" # Dify API 基地址
+  DIFY_API_BASE: "http://my-dify.dify.svc.cluster.local:80" # Dify API 基地址
 
 # 定义了阶段：AI 审查 → 质量检测 → 部署主页 → Word 导出 → AI 总结
 stages:
