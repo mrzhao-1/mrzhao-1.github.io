@@ -163,6 +163,7 @@ curl -X POST -I "http://redmine.example.com/gitlab_hook?key=<redmine_api_key>&pr
 
 - 内置 CI/CD 通过 `.gitlab-ci.yml` 定义流水线。
 - GitLab Runner 负责执行 Job，缓存可配置到 S3 对象存储（见 [安装 · Kubernetes]({{< ref "install-k8s" >}})）。
+- AI 增强流水线：MR 审查 + 部署总结，整体方案见 [AI 增强 CI/CD]({{< ref "ai-mr-review" >}})，Dify 工作流搭建见 [Dify 工作流配置详解]({{< ref "/llm/dify-workflow-config" >}})。
 - 后续可扩展：Pgpool-II 读写分离、Jenkins 集成、代码质量审查工具集成。
 
 ---

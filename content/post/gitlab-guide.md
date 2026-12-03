@@ -102,6 +102,7 @@ GitLab 的架构、功能全景与 IO 流程拆分为三个独立文档：
 | 功能全景与版本沿革 | 全部功能分类与主要功能引入版本 | [功能全景与版本沿革]({{< ref "/gitlab/features" >}}) |
 | Merge Request 全流程 | 从编辑提交到合并发布的完整业务流 | [Merge Request 全流程]({{< ref "/gitlab/merge-request" >}}) |
 | AI 增强 MR 审查与部署总结 | Dify + GitLab CI 自动 AI 审查回帖与部署总结 | [AI 增强 MR 审查与部署总结]({{< ref "/gitlab/ai-mr-review" >}}) |
+| Dify 工作流配置详解 | 两个 Dify 工作流的搭建步骤、提示词与输出 | [Dify 工作流配置详解]({{< ref "/llm/dify-workflow-config" >}}) |
 | 进阶：高可用与高级功能 | 数据库高可用、Gitaly Raft、ES 替代、模板仓库 | [GitLab 进阶]({{< ref "/gitlab/advanced" >}}) |
 
 ---
@@ -133,6 +134,7 @@ GitLab 的架构、功能全景与 IO 流程拆分为三个独立文档：
 | 功能全景与版本沿革 | [`gitlab/features.md`]({{< ref "/gitlab/features" >}}) | 全部功能与版本沿革 |
 | Merge Request 全流程 | [`gitlab/merge-request.md`]({{< ref "/gitlab/merge-request" >}}) | 从编辑提交到合并发布 |
 | AI 增强 MR 审查与部署总结 | [`gitlab/ai-mr-review.md`]({{< ref "/gitlab/ai-mr-review" >}}) | Dify + GitLab CI 自动 AI 审查与总结 |
+| Dify 工作流配置详解 | [`llm/dify-workflow-config.md`]({{< ref "/llm/dify-workflow-config" >}}) | 两个 Dify 工作流的搭建步骤 |
 | 进阶：高可用与高级功能 | [`gitlab/advanced.md`]({{< ref "/gitlab/advanced" >}}) | 数据库高可用/Raft/ES/模板仓库 |
 | 安装 · Omnibus | [`gitlab/install-omnibus.md`]({{< ref "/gitlab/install-omnibus" >}}) | Omnibus 部署安装 |
 | 安装 · Docker | [`gitlab/install-docker.md`]({{< ref "/gitlab/install-docker" >}}) | Docker 部署安装 |

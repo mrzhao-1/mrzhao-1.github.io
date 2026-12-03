@@ -71,40 +71,15 @@ ai-summary 阶段：读 build.log → 调用 Dify 部署总结工作流 → 输�
 
 ---
 
-## 三、Dify 工作流准备
+## 三、Dify 工作流契约
 
-### 3.1 MR 审查工作流输入
+两个工作流的输入/输出契约（脚本与工作流字段名必须一致）：
 
-Start 节点接收以下输入变量（对应 `scripts/ai_mr_review.py`）：
+- 「GitLab-MR-AI-审查」：输入 10 个字段（`mr_title`、`mr_description`、`source_branch`、`target_branch`、`changed_files_count`、`changed_files`、`diff_content`、`recent_commits`、`project_name`、`pipeline_id`），其中 `diff_content` 必填。
+- 「部署总结」：输入 9 个字段（`pipeline_id`、`commit_sha`、`commit_message`、`build_success`、`build_log`、`deploy_url`、`branch`、`project_name`、`deploy_time`）。
+- 输出统一为 `result`（脚本读取 `data.outputs.result`，可用 `DIFY_OUTPUT_FIELD` 覆盖）。
 
-| 输入变量 | 含义 | 数据来源 |
-| --- | --- | --- |
-| `mr_title` | MR 标题 | `CI_MERGE_REQUEST_TITLE` / API |
-| `mr_description` | MR 描述 | GitLab API |
-| `source_branch` | 源分支 | `CI_MERGE_REQUEST_SOURCE_BRANCH_NAME` |
-| `target_branch` | 目标分支 | `CI_MERGE_REQUEST_TARGET_BRANCH_NAME` |
-| `changed_files_count` | 变更文件数 | 由 `/changes` 计算 |
-| `changed_files` | 变更文件列表 | `/changes` 的 `new_path` |
-| `diff_content` | 变更 diff 文本 | `/changes` 拼接 |
-| `recent_commits` | 最近提交 | MR commits 接口 |
-| `project_name` | 项目名 | `CI_PROJECT_NAME` |
-| `pipeline_id` | 流水线 ID | `CI_PIPELINE_ID` |
-
-### 3.2 部署总结工作流输入
-
-| 输入变量 | 含义 |
-| --- | --- |
-| `pipeline_id` | 流水线 ID |
-| `commit_sha` | 提交短 SHA |
-| `commit_message` | 最近提交信息 |
-| `build_success` | 构建是否成功（`true`/`false`） |
-| `build_log` | 构建日志尾部 |
-| `deploy_url` | 部署地址（`CI_PAGES_URL`） |
-| `branch` | 分支 |
-| `project_name` | 项目名 |
-| `deploy_time` | 部署时间（UTC） |
-
-两个工作流的最终输出建议统一为文本字段 `result`（即响应里的 `data.outputs.result`）；如需改名，可用环境变量 `DIFY_OUTPUT_FIELD` 覆盖。
+> 两个工作流的详细搭建步骤（节点链、提示词、代码节点、End 输出）见 [Dify 工作流配置详解]({{< ref "/llm/dify-workflow-config" >}})。
 
 调用方式即 Dify 标准的工作流执行接口：
 
